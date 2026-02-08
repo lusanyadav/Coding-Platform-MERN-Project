@@ -4,10 +4,12 @@
   "description": "Developing CodeColab Project",
   "license": "ISC",
   "author": "Lusan Yadav",
-  "type": "commonjs",
+  "type": "module",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node index.js",
+    "dev":"nodemon index.js",
+    "test": "node --test"
   },
   "dependencies": {
     "body-parser": "^2.2.2",
