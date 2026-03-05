@@ -11,9 +11,7 @@ const LoginSignup = () => {
   } = useForm()
 
   const onSubmit = async(data) => {
-    
     console.log(data);
-
   }
 
   const [checkPassword, setCheckPassword] = useState(false);
@@ -25,7 +23,7 @@ const LoginSignup = () => {
   return (
     <>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="w-full h-[100vh] flex flex-row justify-center border">
+        <div className="w-full h-[100vh] bg-[#faf9f5] flex flex-row justify-center border">
           <div className="flex flex-col border h-[70%] shadow-2xl rounded-md items-center w-1/2 justify-center mt-25">
             <div className="flex w-[23rem] text-[#0f0f0e] gap-10 flex-row justify-center">
               <div className="hover:cursor-pointer border rounded-md hover:bg-[#0f0f0e] hover:text-[#f7f6f2] transition duration-200 rounded-md px-2 py-1">
