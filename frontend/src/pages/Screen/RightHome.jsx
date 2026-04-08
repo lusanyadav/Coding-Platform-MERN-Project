@@ -7,8 +7,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { PlaygroundContext } from "../../context/Playground/PlaygroundProvider";
 import { popupConstant, PopupContext } from "../../context/Popup/PopupProvider";
-
-
+import { useNavigate } from "react-router";
 
 const RightHome = () => {
   const { folders } = useContext(PlaygroundContext);
@@ -89,21 +88,27 @@ const Folder = ({ folderTitle, files, id}) => {
 }
 
 const Files = ({ fileTitle, language, fileId, folderId }) => {
+  const navigate = useNavigate();
   const popupFeature = useContext(PopupContext);
   const playgroundFreature = useContext(PlaygroundContext)
-  const editFile = () => {
+  const editFile = (e) => {
+    e.stopPropagation();
     popupFeature.openPopup(popupConstant.EDIT_FILE)
     popupFeature.setPopupPayload(folderId);
     popupFeature.setPopupFilePayload(fileId)
   }
 
-  const deleteFile = () => {
+  const deleteFile = (e) => {
+    e.stopPropagation();
     playgroundFreature.deleteFile(fileId, folderId);
+  }
+  const navigateToPlaygroundScreen = () => {
+    navigate(`/playground/${fileId}/${folderId}`)
   }
   return (
     <>
       <div className="pt-4 flex flex-row flex-wrap justify-between gap-4 mr-10 gap-y-6">
-          <div className="w-[45%] p-2 border rounded-xl flex flex-row hover:shadow-xl shadow-blue-300 hover:scale-101 transition-all duration-200 hover:cursor-pointer justify-between items-center">
+          <div onClick={navigateToPlaygroundScreen} className="w-[45%] p-2 border rounded-xl flex flex-row hover:shadow-xl shadow-blue-300 hover:scale-101 transition-all duration-200 hover:cursor-pointer justify-between items-center">
             <div className="flex flex-row gap-2 justify-between items-center">
               <img
                 src="CodingLogo.png"

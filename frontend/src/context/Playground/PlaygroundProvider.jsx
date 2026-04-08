@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { createContext } from 'react'
 import {v4} from "uuid"
 export const PlaygroundContext = createContext();
@@ -11,7 +11,12 @@ const initialData = [
                 id: v4(),
                 title: "Dynamic Programming",
                 language: "C++",
-                code:`cout<<"Hello World"<<endl;`
+                code:`#include <iostream>
+int main() {
+    cout << "Hello World!" << endl;
+    return 0;
+}
+`
             }
         ]
     },
@@ -31,22 +36,21 @@ const initialData = [
 
 const defaultCodes = {
     "C++":
-    `
-        #include <iostream>
-        int main() {
-            cout << "Hello World!" << endl;
-            return 0;
-        }
+    `#include <iostream>
+using namespace std;
+int main() {
+    cout << "Hello World!" << endl;
+    return 0;
+}
     `,
     "JavaScript": `console.log("Hell0 World!")`,
     "Python": `print("Hello World!")`,
     "Java":
-        `
-            class Main {
-                public static void main(String[] args) {
-                    System.out.println("Hello World!");
-                }
-            }
+        `class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello World!");
+    }
+}
         `
 }
 const PlaygroundProvider = (props) => {
@@ -57,7 +61,7 @@ const PlaygroundProvider = (props) => {
         }
         return initialData;
     });
-
+    const defaultCodeRef = useRef("")
     const createNewPlayground = (newPlaygroundInfo) => {
         const {folderNameField,fileNameField,languageNameField} = newPlaygroundInfo
         const newFolders = [...folders]
@@ -88,7 +92,6 @@ const PlaygroundProvider = (props) => {
         localStorage.setItem("Data", JSON.stringify(newFolders));
         setFolders(newFolders)
     }
-
     const createNewFile = (newFileInfo, folderId) => {
         const { fileNameField, languageNameField } = newFileInfo;
         const allFolders = [...folders];
@@ -108,7 +111,6 @@ const PlaygroundProvider = (props) => {
         localStorage.setItem("Data", JSON.stringify(updatedFolder));
         setFolders(updatedFolder)
     }
-
     const deleteFolder = (id) => {
         const updatedFolders = folders.filter((folder) => {
             return folder.id !== id;
@@ -130,7 +132,6 @@ const PlaygroundProvider = (props) => {
         localStorage.setItem("Data", JSON.stringify(updatedFolders));
         setFolders(updatedFolders);
     }
-
     const editFolder = (updatedFolderInfo, id) => {
         const {folderNameField} = updatedFolderInfo
         const updatedFolder = folders.map((folder) => {
@@ -160,6 +161,60 @@ const PlaygroundProvider = (props) => {
         localStorage.setItem("Data", JSON.stringify(updatedFolder));
         setFolders(updatedFolder);
     }
+    const getDefaultCode = (fileId, folderId) => {
+        for (let i = 0; i < folders.length; i++) {
+            if (folderId === folders[i].id) {
+                for (let j = 0; j < folders[i].files.length; j++){
+                    if (folders[i].files[j].id === fileId) {
+                        return folders[i].files[j].code
+                    }
+                }
+            }
+        }
+        return "";
+    }
+    const getLanguage = (fileId, folderId) => {
+        for (let i = 0; i < folders.length; i++) {
+            if (folderId === folders[i].id) {
+                for (let j = 0; j < folders[i].files.length; j++){
+                    if (folders[i].files[j].id === fileId) {
+                        return folders[i].files[j].language
+                    }
+                }
+            }
+        }
+        return "";
+    }
+    const updateLanguage = (fileId, folderId, language) => {
+        const newFolders = [...folders]
+        for (let i = 0; i < newFolders.length; i++) {
+            if (folderId === newFolders[i].id) {
+                for (let j = 0; j < newFolders[i].files.length; j++){
+                    if (newFolders[i].files[j].id === fileId) {
+                        newFolders[i].files[j].code = defaultCodes[language]
+                        newFolders[i].files[j].language = language;
+                    }
+                }
+            }
+        }
+        setFolders(newFolders);
+        localStorage.setItem("Data", JSON.stringify(newFolders));
+    }
+    const saveCode = (fileId, folderId, newLanguage, newCode)=>{
+        const newFolders = [...folders]
+        for (let i = 0; i < newFolders.length; i++) {
+            if (folderId === newFolders[i].id) {
+                for (let j = 0; j < newFolders[i].files.length; j++){
+                    if (newFolders[i].files[j].id === fileId) {
+                        newFolders[i].files[j].code = newCode;
+                        newFolders[i].files[j].language = newLanguage;
+                    }
+                }
+            }
+        }
+        setFolders(newFolders);
+        localStorage.setItem("Data", JSON.stringify(newFolders));
+    }
 
     useEffect(() => {
         localStorage.setItem("Data", JSON.stringify(folders));
@@ -173,7 +228,11 @@ const PlaygroundProvider = (props) => {
         editFolder,
         editFileName,
         deleteFile,
-        createNewFile
+        createNewFile,
+        getDefaultCode,
+        getLanguage,
+        updateLanguage,
+        saveCode
     }
   return (
       <PlaygroundContext.Provider value={playgroundFreature}>

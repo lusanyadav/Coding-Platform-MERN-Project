@@ -11,9 +11,8 @@ import Playground from './pages/Playground/Playground';
 const App = () => {
   return (
     <>
-
-        <div className="bg-[#faf9f5] h-[100vh] w-[100vw]">
-        <Navbar />
+        <div className="bg-[#faf9f5] h-[100vh] max-h-screen w-[100vw]">
+        {/* <Navbar /> */}
         <Routes>
            <Route path="/" element={<Home />}></Route>
            <Route path="/playground/:fileId/:folderId" element={<Playground/>}></Route>
